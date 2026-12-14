@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { playersTable } from "./players";
 import { teamsTable } from "./teams";
+import { clubsTable } from "./clubs";
 
 export const seasonsTable = pgTable("seasons", {
   id: serial("id").primaryKey(),
@@ -61,7 +62,40 @@ export const membershipInterestSubmissionsTable = pgTable("membership_interest_s
   sourceUpdatedAt: timestamp("source_updated_at"),
   submittedAt: timestamp("submitted_at").defaultNow().notNull(),
   reviewedAt: timestamp("reviewed_at"),
+  // --- Registration form (source "web_form"). All nullable: Notion rows leave them empty. ---
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  dateOfBirth: text("date_of_birth"),
+  positions: text("positions").array(),
+  clubId: integer("club_id").references(() => clubsTable.id),
+  clubOtherName: text("club_other_name"),
+  currentDivisions: text("current_divisions").array(),
+  wantsLeagueTeam: boolean("wants_league_team"),
+  // Membership category key of the fee tier picked (HK$100 / 300 / 500), and the fee shown at the time.
+  feeCategoryKey: text("fee_category_key"),
+  feeAmount: numeric("fee_amount", { precision: 10, scale: 2 }),
+  interests: text("interests").array(),
+  availability: text("availability").array(),
+  playingExperience: text("playing_experience"),
+  heardAboutUs: text("heard_about_us"),
+  applicantNotes: text("applicant_notes"),
+  // Consent proof (HK PDPO): when, which wording version, and the separate marketing opt-in.
+  consentedAt: timestamp("consented_at"),
+  consentVersion: text("consent_version"),
+  marketingOptIn: boolean("marketing_opt_in"),
+  // Admin review: new | approved | not_eligible | duplicate. Null for Notion rows.
+  reviewStatus: text("review_status"),
+  adminNotes: text("admin_notes"),
+  reviewedBy: text("reviewed_by"),
+  // Who did what: [{ at, by, action, note? }]
+  reviewLog: jsonb("review_log"),
+  updatedAt: timestamp("updated_at"),
+  // "<seasonId>:<lower-case email>" for web-form rows only (null otherwise), kept unique.
+  registrationKey: text("registration_key"),
 }, (t) => ({
+  reviewStatusIdx: index("membership_interest_submissions_review_status_idx").on(t.seasonId, t.reviewStatus),
+  // One web-form registration per email per season: a second submission updates the first.
+  registrationKeyUnique: uniqueIndex("membership_interest_submissions_registration_key_unique").on(t.registrationKey),
   seasonIdx: index("membership_interest_submissions_season_idx").on(t.seasonId),
   statusIdx: index("membership_interest_submissions_status_idx").on(t.matchStatus),
   emailIdx: index("membership_interest_submissions_email_idx").on(t.submittedEmail),

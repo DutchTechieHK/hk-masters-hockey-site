@@ -38,6 +38,8 @@ import { isolateStaffSession } from "../middleware/staffAccess";
 import lineupsRouter from "./lineups";
 import membershipCategoriesRouter from "./membershipCategories";
 import leagueFixturesRouter from "./leagueFixtures";
+import registrationsRouter from "./registrations";
+import clubsRouter from "./clubs";
 
 const router: IRouter = Router();
 
@@ -48,6 +50,8 @@ router.use("/shirt-numbers", shirtNumbersRouter);
 router.use("/portal-invitations", portalInvitationsRouter);
 router.use("/member-bulk-edits", memberBulkEditsRouter);
 router.use("/membership-categories", membershipCategoriesRouter);
+router.use("/registrations", registrationsRouter);
+router.use("/clubs", clubsRouter);
 router.use(healthRouter);
 router.use("/teams", teamsRouter);
 router.use("/players", playersRouter);
