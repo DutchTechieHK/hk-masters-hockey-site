@@ -13,6 +13,7 @@ import {
 import { FlagBadges, STATUS_STYLES } from "@/components/registrations/badges"
 import { RegistrationDetailSheet } from "@/components/registrations/RegistrationDetailSheet"
 import { ClubsManager } from "@/components/registrations/ClubsManager"
+import { TestDataMenu } from "@/components/registrations/TestDataMenu"
 
 const STATUS_TABS: (ReviewStatus | "all")[] = ["new", "approved", "not_eligible", "duplicate", "all"]
 
@@ -67,6 +68,7 @@ export default function Registrations() {
           <Button variant="outline" onClick={() => void exportCsv()} disabled={exporting || rows.length === 0} data-testid="button-export-registrations">
             <Download className="mr-2 h-4 w-4" /> {exporting ? "Exporting…" : "Export CSV"}
           </Button>
+          <TestDataMenu onChanged={() => void load()} />
         </div>
       }
     >

@@ -15,6 +15,7 @@ import { requireAdminAccess } from "../middleware/adminAuth";
 import { getSessionLabel } from "../middleware/adminSession";
 import { ensureMembershipFoundation } from "./players";
 import { ensureHoldingTeam } from "../lib/notionMemberSync";
+import { addTestRegistrations, removeTestRegistrations } from "../utils/registrationTestData";
 import { categoryKeysByPlayer, setMemberCategories } from "../utils/memberCategories";
 import { CategoryError, lockCategories } from "../utils/membershipCategories";
 import {
@@ -58,6 +59,7 @@ import {
  *   POST  /api/registrations/:id/not-eligible
  *   POST  /api/registrations/:id/duplicate   link to an existing member, fill only blanks
  *   POST  /api/registrations/:id/reopen      back to "new" (not for approved)
+ *   POST / DELETE /api/registrations/test-data   add / remove fake "TEST" registrations
  *
  * Registrations live in membership_interest_submissions with source
  * "web_form". Rows from the Notion sync (source "notion_join") are untouched.
@@ -250,7 +252,21 @@ router.post("/", overallLimiter, perVisitorLimiter, perEmailLimiter, async (req,
     return;
   }
   const answers = registrationAnswers.parse(body.answers);
-  const now = new Date();
+  await saveRegistration(answers, { consentVersion: body.consentVersion, marketingOptIn: body.marketingOptIn });
+  res.status(201).json({ status: "received" });
+});
+
+/**
+ * Store one registration exactly as the public form does: a new row, or an
+ * update of this season's row with the same email. Also used by the
+ * test-registrations script.
+ */
+export async function saveRegistration(
+  answers: RegistrationAnswers,
+  options: { consentVersion?: string; marketingOptIn?: boolean; now?: Date } = {},
+): Promise<void> {
+  const now = options.now ?? new Date();
+  const body = { consentVersion: options.consentVersion, marketingOptIn: options.marketingOptIn ?? false };
   await db.transaction(async (tx) => {
     const seasonId = await currentSeasonId(tx);
     const tier = await checkReferences(answers, tx);
@@ -290,8 +306,7 @@ router.post("/", overallLimiter, perVisitorLimiter, perEmailLimiter, async (req,
       });
     }
   });
-  res.status(201).json({ status: "received" });
-});
+}
 
 // ---------------------------------------------------------------------------
 // Admin
@@ -464,6 +479,17 @@ async function detail(row: Submission) {
     linkedMember: linked[0] ? describe(linked[0]) : null,
   };
 }
+
+// Test data for trying the page: six "TEST ..." people with example.com emails.
+adminRouter.post("/test-data", async (_req, res) => {
+  const added = await addTestRegistrations((answers) => saveRegistration(answers));
+  res.status(201).json({ added });
+});
+
+// Removes only the test registrations, and members approved from them.
+adminRouter.delete("/test-data", async (_req, res) => {
+  res.json(await removeTestRegistrations());
+});
 
 adminRouter.get("/:id", async (req, res) => {
   const { id } = idParam.parse(req.params);

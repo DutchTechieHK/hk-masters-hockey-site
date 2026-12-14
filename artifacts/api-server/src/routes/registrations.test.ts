@@ -305,3 +305,34 @@ describe("clubs list", () => {
     expect(testClub.memberCount).toBeGreaterThan(0);
   });
 });
+
+describe("test registrations", () => {
+  it("adds six TEST registrations and removes them with members approved from them, nothing else", async () => {
+    const realBefore = await db.select({ id: playersTable.id }).from(playersTable);
+    const added = await request(app).post("/api/registrations/test-data").set("x-session-token", adminToken);
+    expect(added.status).toBe(201);
+    expect(added.body.added).toHaveLength(6);
+    // Adding again refreshes the same six rows.
+    await request(app).post("/api/registrations/test-data").set("x-session-token", adminToken);
+    const list = await admin("get", "?status=new");
+    const tests = list.body.filter((r: { email: string }) => r.email.startsWith("test-") && r.email.endsWith("@example.com"));
+    expect(tests).toHaveLength(6);
+    expect(tests.some((r: { flags: { under35: boolean } }) => r.flags.under35)).toBe(true);
+    expect(tests.filter((r: { flags: { possibleDuplicate: boolean } }) => r.flags.possibleDuplicate)).toHaveLength(2);
+
+    const anna = tests.find((r: { email: string }) => r.email === "test-anna.lee@example.com");
+    const approved = await admin("post", `/${anna.id}/approve`).send({ createNew: true });
+    expect(approved.status).toBe(200);
+
+    const removed = await request(app).delete("/api/registrations/test-data").set("x-session-token", adminToken);
+    expect(removed.status).toBe(200);
+    expect(removed.body.registrations).toBe(6);
+    expect(removed.body.members).toEqual(["TEST Anna Lee"]);
+    const realAfter = await db.select({ id: playersTable.id }).from(playersTable);
+    expect(realAfter.map((p) => p.id).sort()).toEqual(realBefore.map((p) => p.id).sort());
+    expect(await registrationFor("test-anna.lee@example.com")).toBeUndefined();
+
+    const noAuth = await request(app).delete("/api/registrations/test-data");
+    expect(noAuth.status).toBe(401);
+  });
+});
