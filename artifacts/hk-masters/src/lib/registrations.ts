@@ -136,6 +136,11 @@ export const markDuplicate = (id: number, playerId: number, note?: string) =>
   post<RegistrationDetail>(`/api/registrations/${id}/duplicate`, { playerId, ...(note ? { note } : {}) })
 export const reopenRegistration = (id: number) => post<RegistrationDetail>(`/api/registrations/${id}/reopen`, {})
 
+/** Six fake "TEST ..." registrations for trying the page, and their removal. */
+export const addTestRegistrations = () => post<{ added: string[] }>("/api/registrations/test-data", {})
+export const removeTestRegistrations = () =>
+  request<{ registrations: number; members: string[] }>("/api/registrations/test-data", { method: "DELETE" })
+
 export const fetchClubs = () => request<Club[]>("/api/clubs")
 export const createClub = (name: string) => post<Club>("/api/clubs", { name })
 export const updateClub = (id: number, body: Partial<Pick<Club, "name" | "active" | "sortOrder">>) =>
