@@ -234,6 +234,41 @@ export const PAGE_TEXT_DEFAULTS: Record<string, PageTexts> = {
       youtube: "https://www.youtube.com/@HongKongMastersHockey",
     },
   },
+  // Public registration form (/register). Field labels and options come from the API.
+  register: {
+    header_badge:
+      "2026/27 Season",
+    header_title:
+      "Register to Play",
+    header_subtitle:
+      "Ladies and men aged 35 and over, welcome. One short form, and we will be in touch.",
+    intro:
+      "Fill in this form to register with Hong Kong Masters Hockey for the season. Nobody is signed up automatically: our team looks at every registration and contacts you about the next steps.",
+    fee_heading:
+      "Membership fee",
+    fee_help:
+      "Pick the fee that fits how you want to play. You don't pay now: we confirm the amount when we approve your registration and tell you how to pay.",
+    league_question:
+      "Would you like to play in a Masters league team?",
+    league_help:
+      "League players train and play Friday night league matches. Choose No if you only want social games, tours or club updates.",
+    notice_heading:
+      "How we use your details",
+    notice_text:
+      "HK Masters Hockey collects these details to handle your registration, team selection, fixtures and fees. Our admins and team managers can see them, and we share what is needed with Hockey Hong Kong to register you as a league player. Your date of birth is only used to check Masters age (35+) and for league registration. You can ask to see or correct your details at any time by emailing us. Read our [privacy policy](/privacy).",
+    consent_label:
+      "I agree that my details are used for Masters hockey registration and team administration.",
+    marketing_label:
+      "Send me news and event updates from HK Masters Hockey.",
+    submit_label:
+      "Send registration",
+    under35_note:
+      "Masters hockey is for players aged 35 and over. You can still send your registration and we will get back to you.",
+    thanks_heading:
+      "Thanks, we've got your registration",
+    thanks_text:
+      "We will look at your registration and contact you about the next steps. If you need to change something, just send the form again with the same email address.",
+  },
   events: {
     intro: "The full tournament programme, club events, and social nights — all in one place.",
   },

@@ -735,4 +735,10 @@ router.use("/image/objects", async (req: Request, res: Response) => {
   }
 });
 
+/** The current public text for one page (saved text over the defaults). */
+export async function pageTextsFor(page: string): Promise<Record<string, unknown>> {
+  const row = await getOrCreateRow();
+  return mergedPageTexts(row.pageTexts)[page] ?? {};
+}
+
 export default router;
