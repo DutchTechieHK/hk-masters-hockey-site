@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Dashboard from "@/pages/Dashboard";
 import Teams from "@/pages/Teams";
 import Players from "@/pages/Players";
+import Registrations from "@/pages/Registrations";
 import PassportDocuments from "@/pages/PassportDocuments";
 import Kits from "@/pages/Kits";
 import Fundraising from "@/pages/Fundraising";
@@ -78,6 +79,7 @@ function AdminRouter() {
       <Route path="/" component={Dashboard} />
       <Route path="/teams">{() => <Teams />}</Route>
       <Route path="/players">{() => <Players />}</Route>
+      <Route path="/registrations" component={Registrations} />
       <Route path="/passport-documents" component={PassportDocuments} />
       <Route path="/fees">{() => <Fees />}</Route>
       <Route path="/matches">{() => <Schedule />}</Route>
