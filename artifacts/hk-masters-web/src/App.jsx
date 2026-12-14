@@ -27,6 +27,7 @@ import MyDocuments from "./pages/MyDocuments";
 import Auction from "./pages/Auction";
 import GetTheApp from "./pages/GetTheApp";
 import Poll from "./pages/Poll";
+import Register from "./pages/Register";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -89,6 +90,8 @@ function Router() {
         <Route path="/my-schedule">{() => { window.location.replace(import.meta.env.BASE_URL + "schedule"); return null; }}</Route>
         <Route path="/admin">{() => { window.location.replace("/admin/"); return null; }}</Route>
         <Route path="/privacy" component={Privacy} />
+        {/* Not linked from the menu yet: tested next to the Notion form first. */}
+        <Route path="/register" component={Register} />
         <Route>
           <div className="min-h-screen flex items-center justify-center">
             <div className="text-center">

@@ -15,6 +15,7 @@ import { requireAdminAccess } from "../middleware/adminAuth";
 import { getSessionLabel } from "../middleware/adminSession";
 import { ensureMembershipFoundation } from "./players";
 import { ensureHoldingTeam } from "../lib/notionMemberSync";
+import { pageTextsFor } from "./site-content";
 import { addTestRegistrations, removeTestRegistrations } from "../utils/registrationTestData";
 import { categoryKeysByPlayer, setMemberCategories } from "../utils/memberCategories";
 import { CategoryError, lockCategories } from "../utils/membershipCategories";
@@ -244,6 +245,18 @@ router.get("/options", async (_req, res) => {
   });
 });
 
+/**
+ * Which consent wording the person saw: the base version plus a short
+ * fingerprint of the notice and tick-box texts as they are on the site now.
+ * Editing that wording in Website Content gives new registrations a new version.
+ */
+export async function currentConsentVersion(): Promise<string> {
+  const texts = await pageTextsFor("register");
+  const wording = JSON.stringify([texts.notice_text ?? "", texts.consent_label ?? "", texts.marketing_label ?? ""]);
+  const fingerprint = crypto.createHash("sha256").update(wording).digest("hex").slice(0, 8);
+  return `${CURRENT_CONSENT_VERSION}-${fingerprint}`;
+}
+
 router.post("/", overallLimiter, perVisitorLimiter, perEmailLimiter, async (req, res) => {
   const body = publicRegistrationBody.parse(req.body);
   // Spam trap: pretend it worked, store nothing.
@@ -252,7 +265,7 @@ router.post("/", overallLimiter, perVisitorLimiter, perEmailLimiter, async (req,
     return;
   }
   const answers = registrationAnswers.parse(body.answers);
-  await saveRegistration(answers, { consentVersion: body.consentVersion, marketingOptIn: body.marketingOptIn });
+  await saveRegistration(answers, { consentVersion: await currentConsentVersion(), marketingOptIn: body.marketingOptIn });
   res.status(201).json({ status: "received" });
 });
 

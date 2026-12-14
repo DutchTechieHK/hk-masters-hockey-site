@@ -1,11 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import request from "supertest";
 import crypto from "crypto";
+import { readFileSync } from "fs";
+import { PAGE_TEXT_DEFAULTS } from "../data/pageTextDefaults";
 import { and, eq, inArray, like } from "drizzle-orm";
 import {
   db, clubsTable, membershipInterestSubmissionsTable, playerParticipationsTable, playersTable,
   playerCategoriesTable, teamsTable,
 } from "@workspace/db";
+import { siteContentTable } from "@workspace/db/schema";
 import app from "../app";
 import { createSession } from "../middleware/adminSession";
 import { ensureMembershipFoundation } from "./players";
@@ -122,8 +125,9 @@ describe("public registration form API", () => {
       reviewStatus: "new", matchStatus: "pending", seasonId, submittedName: "Anna Jansen", firstName: "Anna",
       lastName: "Jansen", membershipSection: "women", membershipTier: "trials", positions: ["Defender", "Midfielder"],
       clubId, currentDivisions: ["Division 2"], wantsLeagueTeam: true, feeCategoryKey: "social_player",
-      feeAmount: "300.00", marketingOptIn: true, consentVersion: "2026-12-v1",
+      feeAmount: "300.00", marketingOptIn: true,
     });
+    expect(row.consentVersion).toMatch(/^2026-12-v1-[0-9a-f]{8}$/);
     expect(row.consentedAt).toBeInstanceOf(Date);
     const members = await db.select().from(playersTable).where(eq(playersTable.email, email("anna")));
     expect(members).toHaveLength(0);
@@ -334,5 +338,33 @@ describe("test registrations", () => {
 
     const noAuth = await request(app).delete("/api/registrations/test-data");
     expect(noAuth.status).toBe(401);
+  });
+});
+
+describe("register page wording", () => {
+  it("ships the same default wording on the public site as in the API", async () => {
+    const fallback = JSON.parse(readFileSync(new URL("../../../hk-masters-web/src/content/register.json", import.meta.url), "utf8"));
+    expect(PAGE_TEXT_DEFAULTS.register).toEqual(fallback);
+  });
+
+  it("gives new registrations a new consent version when the consent wording is edited", async () => {
+    const [original] = await db.select().from(siteContentTable).limit(1);
+    try {
+      await submit(answers({ email: email("consent-a") }));
+      const before = (await registrationFor(email("consent-a"))).consentVersion;
+      const texts = await request(app).get("/api/site-content/page-texts");
+      const saved = await request(app).put("/api/site-content/page-texts").set("x-session-token", adminToken)
+        .send({ page: "register", texts: { consent_label: "I agree (edited wording)." }, updatedAt: texts.body.updatedAt });
+      expect(saved.status).toBe(200);
+      await submit(answers({ email: email("consent-b") }));
+      const after = (await registrationFor(email("consent-b"))).consentVersion;
+      expect(after).toMatch(/^2026-12-v1-[0-9a-f]{8}$/);
+      expect(after).not.toBe(before);
+    } finally {
+      if (original) {
+        await db.update(siteContentTable).set({ pageTexts: original.pageTexts, pageTextsUpdatedAt: original.pageTextsUpdatedAt })
+          .where(eq(siteContentTable.id, original.id));
+      }
+    }
   });
 });
