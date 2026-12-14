@@ -299,5 +299,9 @@ describe("clubs list", () => {
     expect(options.body.clubs.some((c: { id: number }) => c.id === created.body.id)).toBe(false);
     const rejected = await submit(answers({ email: email("hidden-club"), clubId: created.body.id }));
     expect(rejected.status).toBe(400);
+    const list = await request(app).get("/api/clubs").set("x-session-token", adminToken);
+    const testClub = list.body.find((c: { id: number }) => c.id === clubId);
+    expect(testClub.registrationCount).toBeGreaterThan(0);
+    expect(testClub.memberCount).toBeGreaterThan(0);
   });
 });

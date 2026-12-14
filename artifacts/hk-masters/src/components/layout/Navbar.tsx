@@ -1,5 +1,5 @@
 import { Link, useRoute } from "wouter"
-import { Trophy, Users, UserRound, DollarSign, CalendarDays, CalendarClock, Megaphone, History, Globe, PlayCircle, LogOut, Menu, X, BarChart2, Newspaper, Archive, FileBarChart2, UsersRound, ShieldCheck, ClipboardList } from "lucide-react"
+import { Trophy, Users, UserRound, DollarSign, CalendarDays, CalendarClock, Megaphone, History, Globe, PlayCircle, LogOut, Menu, X, BarChart2, Newspaper, Archive, FileBarChart2, UsersRound, ShieldCheck, ClipboardList, UserPlus } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: Trophy },
   { href: "/teams", label: "Teams", icon: Users },
   { href: "/players", label: "Members", icon: UserRound },
+  { href: "/registrations", label: "Registrations", icon: UserPlus },
   { href: "/fees", label: "Fees", icon: DollarSign },
   { href: "/reports", label: "Reports", icon: FileBarChart2 },
   { href: "/matches", label: "Matches", icon: CalendarDays },

@@ -80,7 +80,7 @@ Only **MO40** (Men's Over-40) and **MO50** (Men's Over-50). W35 was fully remove
 
 ### Player registration (replacing the Notion sign-up form)
 
-Plan: `registration/2026-12-14_player-registration-plan` (steps R1 to R6). Step R1 (database + API) is built; there is no screen yet.
+Plan: `registration/2026-12-14_player-registration-plan` (steps R1 to R6). Step R1 (database + API) and R2 (admin **Registrations** page at `/registrations`: list with status tabs, filters and flags; detail panel with approve / not eligible / duplicate / reopen, answer editing, admin notes, history; CSV export; clubs list manager) are built. The public form (R3) is not.
 
 - Registrations are rows in `membership_interest_submissions` with `source = 'web_form'` and a `review_status` of `new`, `approved`, `not_eligible` or `duplicate`. Notion rows (`source = 'notion_join'`) keep `review_status` empty and are handled exactly as before; the Notion sync and the old review panel on the Members page are unchanged, except that the panel no longer lists or edits `web_form` rows.
 - **Nobody becomes a member until an admin approves.** Approve creates the member (Awaiting Selection, or Trials when they want the league team) or updates the member with the same email, and sets the amount due from the fee tier they picked (an active, non-status category with a fee). A member who already holds a real category keeps it. Where the member already holds a different value, approval returns `409` with `code: "differences"` and the admin chooses per field (`fieldChoices`); empty member fields are filled in automatically.

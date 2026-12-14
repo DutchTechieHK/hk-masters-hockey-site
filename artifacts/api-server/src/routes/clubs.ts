@@ -1,6 +1,6 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
 import { z } from "zod";
-import { db, clubsTable, membershipInterestSubmissionsTable, playersTable } from "@workspace/db";
+import { db, clubsTable } from "@workspace/db";
 import { asc, eq, sql } from "drizzle-orm";
 import { requireAdminAccess } from "../middleware/adminAuth";
 
@@ -22,8 +22,9 @@ const clubInput = z.object({
 router.get("/", async (_req, res) => {
   const rows = await db.select({
     id: clubsTable.id, name: clubsTable.name, sortOrder: clubsTable.sortOrder, active: clubsTable.active,
-    memberCount: sql<number>`(SELECT count(*)::int FROM ${playersTable} WHERE ${playersTable.clubId} = ${clubsTable.id})`,
-    registrationCount: sql<number>`(SELECT count(*)::int FROM ${membershipInterestSubmissionsTable} WHERE ${membershipInterestSubmissionsTable.clubId} = ${clubsTable.id})`,
+    // Written out in full: inside a subquery Drizzle leaves column names unqualified.
+    memberCount: sql<number>`(SELECT count(*)::int FROM players p WHERE p.club_id = clubs.id)`,
+    registrationCount: sql<number>`(SELECT count(*)::int FROM membership_interest_submissions r WHERE r.club_id = clubs.id AND r.source = 'web_form')`,
   }).from(clubsTable).orderBy(asc(clubsTable.sortOrder), asc(clubsTable.name));
   res.json(rows);
 });
