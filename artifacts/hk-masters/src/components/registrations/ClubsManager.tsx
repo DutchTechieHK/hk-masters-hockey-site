@@ -65,19 +65,34 @@ export function ClubsManager({ open, onClose, onChanged }: { open: boolean; onCl
               ) : (
                 <>
                   <button className="flex-1 text-left font-medium hover:underline" title="Rename" onClick={() => setEditing({ id: club.id, name: club.name })}>
-                    {club.name}{!club.active && <span className="ml-2 text-xs font-normal">(hidden)</span>}
+                    {club.name}
                   </button>
                   <span className="text-xs text-muted-foreground">{club.memberCount} members · {club.registrationCount} registrations</span>
-                  <Button size="sm" variant="ghost" disabled={busy} title={club.active ? "Hide from the form" : "Show on the form"}
-                    onClick={() => void run(() => updateClub(club.id, { active: !club.active }), club.active ? `${club.name} hidden` : `${club.name} shown`)}>
-                    {club.active ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </Button>
+                  {/* The pill shows the club's current state; clicking it switches. */}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    title={club.active ? "Shown on the form. Click to hide it." : "Hidden from the form. Click to show it."}
+                    aria-label={club.active ? `${club.name} is shown on the form. Hide it` : `${club.name} is hidden from the form. Show it`}
+                    aria-pressed={club.active}
+                    data-testid={`toggle-club-${club.id}`}
+                    onClick={() => void run(() => updateClub(club.id, { active: !club.active }), club.active ? `${club.name} hidden` : `${club.name} shown`)}
+                    className={cn(
+                      "inline-flex w-24 shrink-0 items-center justify-center gap-1 rounded-full border px-2 py-1 text-xs font-semibold transition-colors disabled:opacity-50",
+                      club.active
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                        : "border-slate-300 bg-white text-slate-500 hover:bg-slate-100",
+                    )}
+                  >
+                    {club.active ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                    {club.active ? "Shown" : "Hidden"}
+                  </button>
                 </>
               )}
             </li>
           ))}
         </ul>
-        <p className="text-xs text-muted-foreground">Click a name to rename it. People can always choose "Other" and type a club that is not listed.</p>
+        <p className="text-xs text-muted-foreground">Click a name to rename it. Click Shown or Hidden to switch whether a club appears on the form. People can always choose "Other" and type a club that is not listed.</p>
       </div>
     </Modal>
   )
