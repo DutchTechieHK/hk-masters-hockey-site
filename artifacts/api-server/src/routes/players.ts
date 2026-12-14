@@ -679,6 +679,8 @@ router.get("/membership/interest-submissions", requireAdminAccess, async (_req, 
     },
   }).from(membershipInterestSubmissionsTable)
     .leftJoin(playersTable, eq(membershipInterestSubmissionsTable.matchedPlayerId, playersTable.id))
+    // Registrations from our own form are reviewed on the Registrations page (/api/registrations).
+    .where(sql`${membershipInterestSubmissionsTable.source} <> 'web_form'`)
     .orderBy(desc(membershipInterestSubmissionsTable.submittedAt));
   res.json(rows.map(mapInterestSubmission));
 });
@@ -776,7 +778,8 @@ router.patch("/membership/interest-submissions/:id", requireAdminAccess, async (
   const body = ResolveMembershipInterestSubmissionBody.parse(req.body);
   const [existing] = await db.select().from(membershipInterestSubmissionsTable)
     .where(eq(membershipInterestSubmissionsTable.id, id));
-  if (!existing) {
+  if (!existing || existing.source === "web_form") {
+    // Registrations from our own form are reviewed through /api/registrations.
     res.status(404).json({ error: "Interest submission not found" });
     return;
   }

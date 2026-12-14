@@ -244,7 +244,7 @@ async function fetchApplicants(): Promise<NotionApplicant[]> {
   return applicants;
 }
 
-async function ensureHoldingTeam(tx: any): Promise<number> {
+export async function ensureHoldingTeam(tx: any): Promise<number> {
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('hk-masters-membership-foundation'))`);
   await seedMissingCategories(tx);
   const [existing] = await tx.select({ id: teamsTable.id }).from(teamsTable)

@@ -2,6 +2,7 @@ import { pgTable, serial, text, boolean, integer, numeric, timestamp } from "dri
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { teamsTable } from "./teams";
+import { clubsTable } from "./clubs";
 
 export const playersTable = pgTable("players", {
   id: serial("id").primaryKey(),
@@ -75,6 +76,11 @@ export const playersTable = pgTable("players", {
   insuranceReminderSentAt: timestamp("insurance_reminder_sent_at"),
   onboardingInviteSentAt: timestamp("onboarding_invite_sent_at"),
   lastPortalAccessAt: timestamp("last_portal_access_at"),
+  // Current HK club: a club from the clubs list, or a typed name when "Other".
+  clubId: integer("club_id").references(() => clubsTable.id),
+  clubOtherName: text("club_other_name"),
+  // Divisions the member currently plays in, e.g. ["Premier League", "Division 2"].
+  currentDivisions: text("current_divisions").array(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

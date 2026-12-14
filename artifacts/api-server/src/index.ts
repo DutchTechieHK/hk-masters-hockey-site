@@ -6,6 +6,7 @@ import { scheduleDailyPledgeDigest } from "./jobs/dailyPledgeDigest";
 import { scheduleNotionMemberSync } from "./jobs/notionMemberSync";
 import { ensureMembershipFoundation } from "./routes/players";
 import { ensureSquadStorage } from "./utils/squads";
+import { ensureRegistrationStorage } from "./utils/registrationStorage";
 import { ensureCategoryListStorage } from "./utils/memberCategories";
 import { ensureTeamSetupStorage, autoLinkTypedStaffNames } from "./utils/teamSetup";
 
@@ -38,6 +39,9 @@ async function backfillPortalAccess() {
 }
 
 async function start() {
+  // Registration columns and clubs list. Must run before anything selects
+  // members or registrations; logs and carries on if it cannot.
+  await ensureRegistrationStorage();
   await backfillPortalAccess();
   // Never blocks start-up: without the squad table the app runs with one team per member.
   await ensureSquadStorage(true);

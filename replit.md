@@ -78,6 +78,17 @@ Only **MO40** (Men's Over-40) and **MO50** (Men's Over-50). W35 was fully remove
 - Holding a role never grants staff access. Staff Access stays a separate grant.
 - `autoLinkTypedStaffNames` runs at start-up and links a typed name that matches exactly one current member. `ensureTeamSetupStorage` creates the tables if missing; without them teams fall back to typed names and whole-section squads.
 
+### Player registration (replacing the Notion sign-up form)
+
+Plan: `registration/2026-12-14_player-registration-plan` (steps R1 to R6). Step R1 (database + API) is built; there is no screen yet.
+
+- Registrations are rows in `membership_interest_submissions` with `source = 'web_form'` and a `review_status` of `new`, `approved`, `not_eligible` or `duplicate`. Notion rows (`source = 'notion_join'`) keep `review_status` empty and are handled exactly as before; the Notion sync and the old review panel on the Members page are unchanged, except that the panel no longer lists or edits `web_form` rows.
+- **Nobody becomes a member until an admin approves.** Approve creates the member (Awaiting Selection, or Trials when they want the league team) or updates the member with the same email, and sets the amount due from the fee tier they picked (an active, non-status category with a fee). A member who already holds a real category keeps it. Where the member already holds a different value, approval returns `409` with `code: "differences"` and the admin chooses per field (`fieldChoices`); empty member fields are filled in automatically.
+- One registration per email per season (`registration_key`): a second submission updates the first and puts it back to `new`.
+- `clubs` table: the HK clubs pick list (admin editable, never deleted, `active=false` hides one). Members have `club_id` / `club_other_name` / `current_divisions`.
+- API: public `GET /api/registrations/options`, `POST /api/registrations` (consent required, spam trap field `website`, rate limited); admin `GET /api/registrations` (+ `/export.csv`, `/:id`), `PATCH /:id`, `POST /:id/approve`, `/:id/not-eligible`, `/:id/duplicate`, `/:id/reopen`; admin `GET/POST/PATCH /api/clubs`.
+- `ensureRegistrationStorage()` (utils/registrationStorage.ts) adds the columns and the clubs table at start-up, mirroring `lib/db/migrations/20261214_player_registration.sql`, so a deployment without `pnpm --filter db push` keeps working.
+
 ## Monorepo Structure
 
 ```
